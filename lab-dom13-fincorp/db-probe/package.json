@@ -1,0 +1,13 @@
+{
+  "name": "fincorp-db-probe",
+  "version": "1.0.0",
+  "description": "Lambda that seeds and verifies the FinCorp ledger DB from inside the VPC",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}
