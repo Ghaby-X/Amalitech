@@ -1,17 +1,17 @@
 # Lab DOM13 - FinCorp: Immutable and Indestructible Pipeline
 
-- **Artifact pipeline:** GitHub Actions builds a Node.js ledger API.
-  - npm packages come through AWS CodeArtifact, which proxies public npm.
-  - The image is scanned by Trivy before the push and by ECR scan-on-push
-    after it. Either gate fails the build on HIGH/CRITICAL.
-  - ECR tags are immutable.
-- **DR:** RDS PostgreSQL in us-east-1 is backed up daily by AWS Backup and
-  copied to a locked vault in eu-west-1.
-  - The drill deletes the primary and restores it in eu-west-1.
-  - **RTO 20 min 15 s** (target 30 min).
+This lab builds a FinCorp ledger API with a GitHub Actions pipeline that pulls
+every npm package through AWS CodeArtifact. The pipeline scans the image with
+Trivy before pushing it to ECR, and checks the ECR scan after the push. Either
+check fails the build on a HIGH or CRITICAL vulnerability. ECR tags are
+immutable, so a published tag can never be overwritten.
 
-The DR region is eu-west-1, not us-west-2, because an organization SCP denies
-us-west-2 in this account.
+The ledger's PostgreSQL database runs on RDS in us-east-1. AWS Backup backs it
+up daily and copies each backup to a locked vault in eu-west-1. A drill deleted
+the primary database and restored it in eu-west-1 from the copy, with the data
+verified, in 20 minutes 15 seconds against a 30-minute target. The DR region is
+eu-west-1 rather than us-west-2 because an organization policy blocks us-west-2
+in this account.
 
 ![Architecture](architecture.png)
 
