@@ -1,0 +1,16 @@
+2026-11-29T21:26:06Z  seed: writing deterministic ledger data to lab-dom13-sandbox-ledger (us-east-1)
+2026-11-29T21:26:17Z  backup: on-demand backup of lab-dom13-sandbox-ledger into lab-dom13-sandbox
+2026-11-29T21:30:40Z  backup job 2fb392be-c2e1-4532-bdf9-eb4e014779a8: COMPLETED
+2026-11-29T21:30:41Z  backup: copying arn:aws:rds:us-east-1:448049788660:snapshot:awsbackup:job-2fb392be-c2e1-4532-bdf9-eb4e014779a8 to lab-dom13-sandbox-dr (eu-west-1)
+2026-11-29T21:35:20Z  copy job 9fea7830-9bfe-4685-b528-43bdb86b0696: COMPLETED
+2026-11-29T21:35:23Z  backup: DR recovery point arn:aws:rds:eu-west-1:448049788660:snapshot:awsbackup:copyjob-9fea7830-9bfe-4685-b528-43bdb86b0696
+2026-11-30T06:53:19Z  fail: simulating loss of us-east-1 - deleting lab-dom13-sandbox-ledger
+2026-11-30T06:53:21Z  fail: RTO clock started
+2026-11-30T06:54:55Z  fail: lab-dom13-sandbox-ledger deleted
+2026-11-30T06:56:31Z  restore: restoring lab-dom13-sandbox-dr-ledger in eu-west-1 from arn:aws:rds:eu-west-1:448049788660:snapshot:awsbackup:copyjob-9fea7830-9bfe-4685-b528-43bdb86b0696
+2026-11-30T07:13:20Z  restore job 454a01ca-e725-492a-a81a-0026a03f377d: COMPLETED
+2026-11-30T07:13:23Z  restore: moving the master password to a Secrets Manager secret in eu-west-1
+2026-11-30T07:13:26Z  DR master user secret: available
+2026-11-30T07:13:27Z  restore: lab-dom13-sandbox-dr-ledger available at lab-dom13-sandbox-dr-ledger.cpome8y0es2n.eu-west-1.rds.amazonaws.com
+2026-11-30T07:13:33Z  verify: checking lab-dom13-sandbox-dr-ledger against the seed snapshot
+2026-11-30T07:13:36Z  verify: data matches, RTO 1215s within target

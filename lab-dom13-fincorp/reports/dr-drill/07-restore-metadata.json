@@ -1,0 +1,19 @@
+{
+  "AllocatedStorage": "20",
+  "AutoMinorVersionUpgrade": "true",
+  "CopyTagsToSnapshot": "true",
+  "DBInstanceClass": "db.t4g.micro",
+  "DBInstanceIdentifier": "lab-dom13-sandbox-dr-ledger",
+  "DBParameterGroupName": "lab-dom13-sandbox-dr-2158f65586c2c8bdc49d3cadc5",
+  "DBSubnetGroupName": "lab-dom13-sandbox-dr",
+  "DeletionProtection": "false",
+  "EnableCloudwatchLogsExports": "[\"postgresql\",\"upgrade\"]",
+  "EnableIAMDatabaseAuthentication": "true",
+  "Engine": "postgres",
+  "LicenseModel": "postgresql-license",
+  "MultiAZ": "false",
+  "OptionGroupName": "default:postgres-18",
+  "PubliclyAccessible": "false",
+  "StorageType": "gp3",
+  "VpcSecurityGroupIds": "[\"sg-083a7a66f49b9fab5\"]"
+}

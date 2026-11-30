@@ -1,0 +1,4 @@
+db-probe/dist/
+*.zip
+.build/
+tfplan

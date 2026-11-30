@@ -1,0 +1,287 @@
+# Artifact pipeline for lab-dom13 (FinCorp): builds the ledger app with
+# packages from AWS CodeArtifact only, and publishes an immutable image to
+# ECR - but only if no High/Critical vulnerability is found, before the push
+# (Trivy) and after it (ECR scan on push).
+#
+#   test ──> image ──> publish (main only)
+#            build       push to ECR (immutable tag)
+#            Trivy gate  ECR scan gate
+#            SBOM
+#
+# AWS access is GitHub OIDC only. PR and main builds get a role that can only
+# read CodeArtifact; only the publish job, in the protected "fincorp"
+# environment, gets the role that can push to ECR.
+
+name: lab-dom13 fincorp pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - lab-dom13-fincorp/app/**
+      - lab-dom13-fincorp/scripts/install-tool.sh
+      - .github/workflows/lab-dom13-fincorp-pipeline.yml
+  pull_request:
+    paths:
+      - lab-dom13-fincorp/app/**
+      - lab-dom13-fincorp/scripts/install-tool.sh
+      - .github/workflows/lab-dom13-fincorp-pipeline.yml
+  workflow_dispatch:
+
+# Every job declares exactly what it needs.
+permissions: {}
+
+concurrency:
+  group: lab-dom13-${{ github.ref }}
+  # Superseded PR runs can be cancelled; a publish in progress never is.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+    working-directory: lab-dom13-fincorp
+
+env:
+  APP_DIR: app
+  REPORTS_DIR: reports
+  LOCAL_IMAGE: fincorp/ledger:${{ github.sha }}
+  AWS_REGION: ${{ vars.DOM13_AWS_REGION }}
+  CODEARTIFACT_DOMAIN: ${{ vars.DOM13_CODEARTIFACT_DOMAIN }}
+  CODEARTIFACT_DOMAIN_OWNER: ${{ vars.DOM13_CODEARTIFACT_DOMAIN_OWNER }}
+  CODEARTIFACT_REPOSITORY: ${{ vars.DOM13_CODEARTIFACT_REPOSITORY }}
+  # Scanner versions, with SHA-256 hashes pinned here rather than read from
+  # the release itself. Bump deliberately.
+  TRIVY_VERSION: 0.76.2
+  TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
+  SYFT_VERSION: 1.57.2
+  SYFT_SHA256: ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
+
+jobs:
+  test:
+    name: Unit tests (packages from CodeArtifact)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.DOM13_BUILD_ROLE_ARN }}
+          role-session-name: lab-dom13-test-${{ github.run_id }}
+          aws-region: ${{ vars.DOM13_AWS_REGION }}
+
+      # Points npm at CodeArtifact with a token that expires in 15 minutes.
+      - name: Log in to CodeArtifact
+        run: |
+          aws codeartifact login --tool npm \
+            --domain "$CODEARTIFACT_DOMAIN" --domain-owner "$CODEARTIFACT_DOMAIN_OWNER" \
+            --repository "$CODEARTIFACT_REPOSITORY" --duration-seconds 900
+          echo "npm registry: $(npm config get registry)"
+
+      - name: Install and test
+        working-directory: lab-dom13-fincorp/app
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+
+  image:
+    name: Build, scan (Trivy) and SBOM
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.DOM13_BUILD_ROLE_ARN }}
+          role-session-name: lab-dom13-image-${{ github.run_id }}
+          aws-region: ${{ vars.DOM13_AWS_REGION }}
+
+      # The token goes to the build as a BuildKit secret file, mounted only for
+      # the Dockerfile's `npm ci` - never a build arg, layer or image history.
+      - name: Build image (packages from CodeArtifact)
+        run: |
+          token=$(aws codeartifact get-authorization-token \
+            --domain "$CODEARTIFACT_DOMAIN" --domain-owner "$CODEARTIFACT_DOMAIN_OWNER" \
+            --duration-seconds 900 --query authorizationToken --output text)
+          echo "::add-mask::$token"
+          registry=$(aws codeartifact get-repository-endpoint \
+            --domain "$CODEARTIFACT_DOMAIN" --domain-owner "$CODEARTIFACT_DOMAIN_OWNER" \
+            --repository "$CODEARTIFACT_REPOSITORY" --format npm --query repositoryEndpoint --output text)
+          npmrc="$RUNNER_TEMP/npmrc"
+          trap 'rm -f "$npmrc"' EXIT
+          umask 077
+          {
+            echo "registry=$registry"
+            echo "//${registry#https://}:_authToken=$token"
+          } > "$npmrc"
+          echo "npm registry: $registry"
+
+          docker build \
+            --secret id=npmrc,src="$npmrc" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --tag "$LOCAL_IMAGE" \
+            "$APP_DIR"
+
+      - name: Install Trivy and Syft
+        run: |
+          scripts/install-tool.sh \
+            "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" \
+            "$TRIVY_SHA256" "$RUNNER_TEMP/bin"
+          scripts/install-tool.sh \
+            "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/syft_${SYFT_VERSION}_linux_amd64.tar.gz" \
+            "$SYFT_SHA256" "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Scan image
+        run: |
+          mkdir -p "$REPORTS_DIR/trivy"
+          trivy image --scanners vuln,secret --format json \
+            --output "$REPORTS_DIR/trivy/trivy-image.json" "$LOCAL_IMAGE"
+          trivy convert --format table --output "$REPORTS_DIR/trivy/trivy-image.txt" "$REPORTS_DIR/trivy/trivy-image.json"
+          cat "$REPORTS_DIR/trivy/trivy-image.txt"
+
+      # Generated before the gate so a blocked image still has an SBOM.
+      - name: Generate SBOM
+        run: |
+          mkdir -p "$REPORTS_DIR/sbom"
+          syft scan "docker:$LOCAL_IMAGE" --output "cyclonedx-json=$REPORTS_DIR/sbom/sbom.cdx.json"
+
+      - name: Gate on High/Critical
+        run: |
+          report="$REPORTS_DIR/trivy/trivy-image.json"
+          vulns=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "HIGH" or .Severity == "CRITICAL")] | length' "$report")
+          secrets=$(jq '[.Results[]?.Secrets[]?] | length' "$report")
+          components=$(jq '.components | length' "$REPORTS_DIR/sbom/sbom.cdx.json")
+          if (( vulns + secrets > 0 )); then status="❌ fail"; else status="✅ pass"; fi
+          {
+            echo "### Image scan (Trivy): $status - $vulns High/Critical vulnerabilit(y/ies), $secrets secret(s)"
+            echo "### SBOM (Syft): CycloneDX, $components components"
+          } >> "$GITHUB_STEP_SUMMARY"
+          (( vulns + secrets == 0 ))
+
+      - name: Archive reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-trivy-sbom
+          path: lab-dom13-fincorp/reports/
+          if-no-files-found: ignore
+
+      # Hand the exact scanned image to the publish job, rather than rebuilding.
+      - name: Export image
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: docker save "$LOCAL_IMAGE" | gzip > "$RUNNER_TEMP/image.tar.gz"
+
+      - name: Upload image
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: ${{ runner.temp }}/image.tar.gz
+          retention-days: 1
+
+  publish:
+    name: Publish to ECR (immutable tag, scan gate)
+    needs: image
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Protected environment, restricted to main - the only jobs the publish
+    # role trusts.
+    environment:
+      name: fincorp
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ECR_REPOSITORY_URL: ${{ vars.DOM13_ECR_REPOSITORY_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+          path: ${{ runner.temp }}
+
+      - name: Load scanned image
+        run: gunzip -c "$RUNNER_TEMP/image.tar.gz" | docker load
+
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.DOM13_PUBLISH_ROLE_ARN }}
+          role-session-name: lab-dom13-publish-${{ github.run_id }}
+          aws-region: ${{ vars.DOM13_AWS_REGION }}
+
+      - name: Push to ECR
+        id: push
+        run: |
+          # <short sha>-<run>-<attempt>: unique per run, so a tag is pushed
+          # once and, with tag immutability, can never point at another image.
+          tag="${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${ECR_REPOSITORY_URL%%/*}"
+          docker tag "$LOCAL_IMAGE" "$ECR_REPOSITORY_URL:$tag"
+          docker push "$ECR_REPOSITORY_URL:$tag"
+          digest=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$ECR_REPOSITORY_URL:$tag" \
+            | grep "^$ECR_REPOSITORY_URL@" | cut -d@ -f2)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "Pushed $ECR_REPOSITORY_URL:$tag ($digest)"
+
+      # Second, independent gate: ECR's own scan on push. A failure here
+      # leaves the image in ECR but fails the run - it is never reported as
+      # published.
+      - name: Wait for ECR scan and gate on High/Critical
+        env:
+          TAG: ${{ steps.push.outputs.tag }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          repo="${ECR_REPOSITORY_URL#*/}"
+          mkdir -p "$REPORTS_DIR/ecr"
+          aws ecr wait image-scan-complete --repository-name "$repo" --image-id imageDigest="$DIGEST"
+          aws ecr describe-image-scan-findings --repository-name "$repo" --image-id imageDigest="$DIGEST" \
+            --output json > "$REPORTS_DIR/ecr/scan-findings-$TAG.json"
+          aws ecr describe-repositories --repository-names "$repo" \
+            --query 'repositories[0].{repository:repositoryName,imageTagMutability:imageTagMutability,scanOnPush:imageScanningConfiguration.scanOnPush,encryption:encryptionConfiguration.encryptionType}' \
+            --output json > "$REPORTS_DIR/ecr/repository-settings.json"
+
+          counts=$(jq -c '.imageScanFindings.findingSeverityCounts // {}' "$REPORTS_DIR/ecr/scan-findings-$TAG.json")
+          blocking=$(jq '(.CRITICAL // 0) + (.HIGH // 0)' <<<"$counts")
+          if (( blocking > 0 )); then status="❌ fail"; else status="✅ pass"; fi
+          {
+            echo "### ECR scan on push: $status - severity counts $counts"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Image | \`$ECR_REPOSITORY_URL:$TAG\` |"
+            echo "| Digest | \`$DIGEST\` |"
+            echo "| Tag mutability | \`$(jq -r .imageTagMutability "$REPORTS_DIR/ecr/repository-settings.json")\` |"
+            echo "| Scan on push | \`$(jq -r .scanOnPush "$REPORTS_DIR/ecr/repository-settings.json")\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          (( blocking == 0 ))
+
+      - name: Archive ECR evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-ecr
+          path: lab-dom13-fincorp/reports/
+          if-no-files-found: ignore

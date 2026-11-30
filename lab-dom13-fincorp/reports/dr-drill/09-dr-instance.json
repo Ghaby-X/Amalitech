@@ -1,0 +1,109 @@
+{
+    "DBInstanceIdentifier": "lab-dom13-sandbox-dr-ledger",
+    "DBInstanceClass": "db.t4g.micro",
+    "Engine": "postgres",
+    "DBInstanceStatus": "resetting-master-credentials",
+    "MasterUsername": "fincorp_admin",
+    "DBName": "ledger",
+    "Endpoint": {
+        "Address": "lab-dom13-sandbox-dr-ledger.cpome8y0es2n.eu-west-1.rds.amazonaws.com",
+        "Port": 5432,
+        "HostedZoneId": "Z29XKXDKYMONMX"
+    },
+    "AllocatedStorage": 20,
+    "InstanceCreateTime": "2026-11-30T06:59:58.241000+00:00",
+    "PreferredBackupWindow": "09:04-09:34",
+    "BackupRetentionPeriod": 7,
+    "DBSecurityGroups": [],
+    "VpcSecurityGroups": [
+        {
+            "VpcSecurityGroupId": "sg-083a7a66f49b9fab5",
+            "Status": "active"
+        }
+    ],
+    "DBParameterGroups": [
+        {
+            "DBParameterGroupName": "lab-dom13-sandbox-dr-2158f65586c2c8bdc49d3cadc5",
+            "ParameterApplyStatus": "in-sync"
+        }
+    ],
+    "AvailabilityZone": "eu-west-1a",
+    "DBSubnetGroup": {
+        "DBSubnetGroupName": "lab-dom13-sandbox-dr",
+        "DBSubnetGroupDescription": "Private subnets for lab-dom13-sandbox-dr",
+        "VpcId": "vpc-01cfc26ad00f93847",
+        "SubnetGroupStatus": "Complete",
+        "Subnets": [
+            {
+                "SubnetIdentifier": "subnet-0921383f8df9ff7fc",
+                "SubnetAvailabilityZone": {
+                    "Name": "eu-west-1b"
+                },
+                "SubnetOutpost": {},
+                "SubnetStatus": "Active"
+            },
+            {
+                "SubnetIdentifier": "subnet-020169734dff62f1b",
+                "SubnetAvailabilityZone": {
+                    "Name": "eu-west-1a"
+                },
+                "SubnetOutpost": {},
+                "SubnetStatus": "Active"
+            }
+        ]
+    },
+    "PreferredMaintenanceWindow": "wed:08:21-wed:08:51",
+    "UpgradeRolloutOrder": "second",
+    "PendingModifiedValues": {},
+    "LatestRestorableTime": "2026-11-30T07:05:54+00:00",
+    "MultiAZ": false,
+    "EngineVersion": "18.3",
+    "AutoMinorVersionUpgrade": true,
+    "ReadReplicaDBInstanceIdentifiers": [],
+    "LicenseModel": "postgresql-license",
+    "Iops": 3000,
+    "StorageThroughput": 125,
+    "OptionGroupMemberships": [
+        {
+            "OptionGroupName": "default:postgres-18",
+            "Status": "in-sync"
+        }
+    ],
+    "PubliclyAccessible": false,
+    "StorageType": "gp3",
+    "DbInstancePort": 0,
+    "StorageEncrypted": true,
+    "KmsKeyId": "arn:aws:kms:eu-west-1:448049788660:key/e4fe4932-9b92-4b76-9722-d1d3b4f73feb",
+    "DbiResourceId": "db-EDQKLEY7HQLYIC6W5WQUEWZX5U",
+    "CACertificateIdentifier": "rds-ca-rsa2048-g1",
+    "DomainMemberships": [],
+    "CopyTagsToSnapshot": true,
+    "MonitoringInterval": 0,
+    "DBInstanceArn": "arn:aws:rds:eu-west-1:448049788660:db:lab-dom13-sandbox-dr-ledger",
+    "IAMDatabaseAuthenticationEnabled": true,
+    "DatabaseInsightsMode": "standard",
+    "PerformanceInsightsEnabled": false,
+    "EnabledCloudwatchLogsExports": [
+        "postgresql",
+        "upgrade"
+    ],
+    "DeletionProtection": false,
+    "AssociatedRoles": [],
+    "TagList": [],
+    "CustomerOwnedIpEnabled": false,
+    "NetworkType": "IPV4",
+    "ActivityStreamStatus": "stopped",
+    "BackupTarget": "region",
+    "CertificateDetails": {
+        "CAIdentifier": "rds-ca-rsa2048-g1",
+        "ValidTill": "2027-11-30T06:59:04+00:00"
+    },
+    "MasterUserSecret": {
+        "SecretArn": "arn:aws:secretsmanager:eu-west-1:448049788660:secret:rds!db-82f4f981-7f9f-43e6-8d65-570dd639f2be-9OaRBk",
+        "SecretStatus": "creating",
+        "KmsKeyId": "arn:aws:kms:eu-west-1:448049788660:key/e4fe4932-9b92-4b76-9722-d1d3b4f73feb"
+    },
+    "DedicatedLogVolume": false,
+    "IsStorageConfigUpgradeAvailable": false,
+    "EngineLifecycleSupport": "open-source-rds-extended-support"
+}

@@ -1,0 +1,25 @@
+{
+    "RecoveryPointArn": "arn:aws:rds:eu-west-1:448049788660:snapshot:awsbackup:copyjob-9fea7830-9bfe-4685-b528-43bdb86b0696",
+    "BackupVaultName": "lab-dom13-sandbox-dr",
+    "BackupVaultArn": "arn:aws:backup:eu-west-1:448049788660:backup-vault:lab-dom13-sandbox-dr",
+    "SourceBackupVaultArn": "arn:aws:backup:us-east-1:448049788660:backup-vault:lab-dom13-sandbox",
+    "ResourceArn": "arn:aws:rds:us-east-1:448049788660:db:lab-dom13-sandbox-ledger",
+    "ResourceType": "RDS",
+    "IamRoleArn": "arn:aws:iam::448049788660:role/lab-dom13-sandbox-backup",
+    "Status": "COMPLETED",
+    "CreationDate": "2026-11-29T23:26:19.858000+02:00",
+    "InitiationDate": "2026-11-29T23:26:19.992000+02:00",
+    "CompletionDate": "2026-11-29T23:35:19.205000+02:00",
+    "BackupSizeInBytes": 0,
+    "CalculatedLifecycle": {
+        "DeleteAt": "2026-12-06T23:26:19.858000+02:00"
+    },
+    "Lifecycle": {
+        "DeleteAfterDays": 7
+    },
+    "EncryptionKeyArn": "arn:aws:kms:eu-west-1:448049788660:key/e4fe4932-9b92-4b76-9722-d1d3b4f73feb",
+    "IsEncrypted": true,
+    "IsParent": false,
+    "ResourceName": "lab-dom13-sandbox-ledger",
+    "VaultType": "BACKUP_VAULT"
+}

@@ -1,0 +1,27 @@
+{
+    "CopyJob": {
+        "AccountId": "448049788660",
+        "CopyJobId": "9fea7830-9bfe-4685-b528-43bdb86b0696",
+        "SourceBackupVaultArn": "arn:aws:backup:us-east-1:448049788660:backup-vault:lab-dom13-sandbox",
+        "SourceRecoveryPointArn": "arn:aws:rds:us-east-1:448049788660:snapshot:awsbackup:job-2fb392be-c2e1-4532-bdf9-eb4e014779a8",
+        "DestinationBackupVaultArn": "arn:aws:backup:eu-west-1:448049788660:backup-vault:lab-dom13-sandbox-dr",
+        "DestinationVaultType": "BACKUP_VAULT",
+        "DestinationVaultLockState": "GOVERNANCE",
+        "DestinationRecoveryPointArn": "arn:aws:rds:eu-west-1:448049788660:snapshot:awsbackup:copyjob-9fea7830-9bfe-4685-b528-43bdb86b0696",
+        "DestinationEncryptionKeyArn": "arn:aws:kms:eu-west-1:448049788660:key/e4fe4932-9b92-4b76-9722-d1d3b4f73feb",
+        "DestinationRecoveryPointLifecycle": {
+            "DeleteAfterDays": 7
+        },
+        "ResourceArn": "arn:aws:rds:us-east-1:448049788660:db:lab-dom13-sandbox-ledger",
+        "CreationDate": "2026-11-29T23:30:42.937000+02:00",
+        "CompletionDate": "2026-11-29T23:35:19.517000+02:00",
+        "State": "COMPLETED",
+        "BackupSizeInBytes": 0,
+        "IamRoleArn": "arn:aws:iam::448049788660:role/lab-dom13-sandbox-backup",
+        "CreatedBy": {},
+        "ResourceType": "RDS",
+        "IsParent": false,
+        "ResourceName": "lab-dom13-sandbox-ledger",
+        "MessageCategory": "SUCCESS"
+    }
+}
