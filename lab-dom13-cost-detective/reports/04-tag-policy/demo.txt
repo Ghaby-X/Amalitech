@@ -1,0 +1,27 @@
+# Tagging policy check - 2026-11-30T09:22:45Z
+Role: arn:aws:iam::448049788660:role/lab-dom13-cost-detective-sandbox-developer (RunInstances --dry-run, nothing is launched)
+
+## 1. No CostCenter tag
+DENIED - UnauthorizedOperation.
+{
+  "allowed": false,
+  "explicitDeny": true,
+  "matchedStatements": [
+    "DenyLaunchWithoutCostCenter",
+    "DenyInvalidCostCenterValue"
+  ]
+}
+
+## 2. CostCenter=marketing (wrong format)
+DENIED - UnauthorizedOperation.
+{
+  "allowed": false,
+  "explicitDeny": true,
+  "matchedStatements": [
+    "DenyInvalidCostCenterValue"
+  ]
+}
+
+## 3. CostCenter=CC-1042
+ALLOWED - DryRunOperation: the request would have succeeded.
+

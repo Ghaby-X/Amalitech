@@ -1,0 +1,51 @@
+{
+  "region": "eu-north-1",
+  "scanned_at": "2026-11-30T09:28:53+00:00",
+  "lookback_hours": 1.0,
+  "cpu_threshold_percent": 5.0,
+  "findings": [
+    {
+      "Type": "Unattached EBS volume",
+      "ResourceId": "vol-0dd9fe2cfc51d831c",
+      "Name": "zombie-data-scratch",
+      "Detail": "20 GiB gp3, unattached, 0 d old",
+      "MonthlyUSD": 1.67
+    },
+    {
+      "Type": "Unattached EBS volume",
+      "ResourceId": "vol-0a6d2fdb94d8de7c3",
+      "Name": "zombie-data-old-app",
+      "Detail": "50 GiB gp3, unattached, 0 d old",
+      "MonthlyUSD": 4.18
+    },
+    {
+      "Type": "Unattached EBS volume",
+      "ResourceId": "vol-0cc81d71e0a0f644e",
+      "Name": "zombie-data-legal-hold",
+      "Detail": "10 GiB gp3, unattached, 0 d old",
+      "MonthlyUSD": 0.84
+    },
+    {
+      "Type": "Unassociated Elastic IP",
+      "ResourceId": "eipalloc-08d5266dd04707610",
+      "Name": "zombie-eip-old-nat",
+      "Detail": "13.48.69.208, not associated",
+      "MonthlyUSD": 3.65
+    },
+    {
+      "Type": "Unassociated Elastic IP",
+      "ResourceId": "eipalloc-05977dddc48abf294",
+      "Name": "zombie-eip-old-bastion",
+      "Detail": "16.16.176.116, not associated",
+      "MonthlyUSD": 3.65
+    },
+    {
+      "Type": "Idle EC2 instance",
+      "ResourceId": "i-037187deae8d240ca",
+      "Name": "zombie-idle-report-server",
+      "Detail": "m7i.large, avg CPU 0.34% over 1 h",
+      "MonthlyUSD": 78.18
+    }
+  ],
+  "estimated_monthly_waste_usd": 92.17
+}
