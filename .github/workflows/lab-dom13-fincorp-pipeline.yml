@@ -181,7 +181,10 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: report-trivy-sbom
-          path: lab-dom13-fincorp/reports/
+          # Only this run's reports - reports/ also holds committed DR evidence.
+          path: |
+            lab-dom13-fincorp/reports/trivy/
+            lab-dom13-fincorp/reports/sbom/
           if-no-files-found: ignore
 
       # Hand the exact scanned image to the publish job, rather than rebuilding.
@@ -290,5 +293,5 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: report-ecr
-          path: lab-dom13-fincorp/reports/
+          path: lab-dom13-fincorp/reports/ecr/
           if-no-files-found: ignore
