@@ -1,0 +1,6 @@
+{
+    "repository": "fincorp/ledger",
+    "imageTagMutability": "IMMUTABLE",
+    "scanOnPush": true,
+    "encryption": "KMS"
+}

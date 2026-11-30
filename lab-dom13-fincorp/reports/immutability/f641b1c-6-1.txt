@@ -1,0 +1,28 @@
+# Tag immutability check - 2026-11-30T07:41:47Z
+
+## Repository settings
+{
+    "imageTagMutability": "IMMUTABLE",
+    "scanOnPush": true
+}
+
+## Image currently tagged f641b1c-6-1
+{
+    "digest": "sha256:58dcb7a6dee3b71a8012aa7246b010e9f3a380cd6078ccebf0fcf5f2bf7a5231",
+    "tags": [
+        "f641b1c-6-1"
+    ],
+    "pushedAt": "2026-11-30T09:40:58.295000+02:00"
+}
+
+## Pushing a different image under f641b1c-6-1
+error from registry: The image tag 'f641b1c-6-1' already exists in the 'fincorp/ledger' repository and cannot be overwritten because the tag is immutable.
+
+## Image still tagged f641b1c-6-1 (unchanged)
+{
+    "digest": "sha256:58dcb7a6dee3b71a8012aa7246b010e9f3a380cd6078ccebf0fcf5f2bf7a5231",
+    "tags": [
+        "f641b1c-6-1"
+    ],
+    "pushedAt": "2026-11-30T09:40:58.295000+02:00"
+}
