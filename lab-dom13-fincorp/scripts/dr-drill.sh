@@ -74,7 +74,7 @@ poll() {
   while true; do
     status="$("$@")"
     case "$status" in
-      COMPLETED | available | deleted) log "$what: $status"; return 0 ;;
+      COMPLETED | available | available/active | deleted) log "$what: $status"; return 0 ;;
       FAILED | ABORTED | EXPIRED | PARTIAL | failed | incompatible-*) log "$what: $status"; return 1 ;;
     esac
     if (($(now) - start > timeout)); then
@@ -167,7 +167,14 @@ phase_restore() {
         PubliclyAccessible: "false",
         DeletionProtection: "false"
       }
-      | del(.AvailabilityZone)')
+      # The source comes from the recovery point ARN, not the metadata (the
+      # copy still names the primary-region snapshot). InformationalOnly:* keys
+      # and gp3 baseline IOPS/port 0 are read-only values, not restore inputs.
+      # DBName must be null for a PostgreSQL snapshot restore (the database is
+      # in the snapshot); t4g classes take no ProcessorFeatures.
+      | del(.AvailabilityZone, .DBSnapshotIdentifier, .IOPS, .Port, ."aws:backup:request-id",
+            .DBName, .ProcessorFeatures)
+      | with_entries(select(.key | startswith("InformationalOnly:") | not))')
   jq . <<<"$metadata" > "$out/07-restore-metadata.json"
 
   job=$(aws backup start-restore-job --region "$dr_region" \
@@ -189,7 +196,7 @@ phase_restore() {
     --apply-immediately > /dev/null
   poll "DR master user secret" 900 aws rds describe-db-instances --region "$dr_region" \
     --db-instance-identifier "$dr_db" \
-    --query 'DBInstances[0].MasterUserSecret.SecretStatus == `active` && DBInstances[0].DBInstanceStatus == `available` && `available` || DBInstances[0].DBInstanceStatus' \
+    --query 'join(`/`, [DBInstances[0].DBInstanceStatus, DBInstances[0].MasterUserSecret.SecretStatus || `none`])' \
     --output text
   aws rds describe-db-instances --region "$dr_region" --db-instance-identifier "$dr_db" \
     --query 'DBInstances[0]' > "$out/09-dr-instance.json"
