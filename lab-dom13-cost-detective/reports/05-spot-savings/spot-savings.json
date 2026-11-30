@@ -1,0 +1,39 @@
+{
+  "region": "eu-north-1",
+  "asg": "lab-dom13-cost-web",
+  "checked_at": "2026-11-30T09:23:19+00:00",
+  "on_demand_base_capacity": 1,
+  "on_demand_percentage_above_base": 0,
+  "spot_allocation_strategy": "price-capacity-optimized",
+  "fleet": [
+    {
+      "InstanceId": "i-07d10570f3a7f3212",
+      "Type": "m7g.medium",
+      "AZ": "eu-north-1c",
+      "Lifecycle": "spot",
+      "OnDemandHourly": 0.0434,
+      "PaidHourly": 0.0076
+    },
+    {
+      "InstanceId": "i-0888e4b04c465c4f4",
+      "Type": "t4g.small",
+      "AZ": "eu-north-1a",
+      "Lifecycle": "on-demand",
+      "OnDemandHourly": 0.0172,
+      "PaidHourly": 0.0172
+    },
+    {
+      "InstanceId": "i-0d96e2d26bb0e0083",
+      "Type": "t4g.small",
+      "AZ": "eu-north-1b",
+      "Lifecycle": "spot",
+      "OnDemandHourly": 0.0172,
+      "PaidHourly": 0.0041
+    }
+  ],
+  "hourly_all_on_demand": 0.0778,
+  "hourly_mixed": 0.0289,
+  "monthly_all_on_demand": 56.79,
+  "monthly_mixed": 21.1,
+  "savings_percent": 62.9
+}

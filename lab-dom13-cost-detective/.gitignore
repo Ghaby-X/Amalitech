@@ -1,0 +1,6 @@
+.build/
+*.zip
+tfplan
+__pycache__/
+.venv/
+*.tfvars
