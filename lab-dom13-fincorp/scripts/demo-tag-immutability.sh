@@ -35,19 +35,20 @@ mkdir -p "$out"
 } | tee "$out/$tag.txt"
 
 aws ecr get-login-password --region "$region" |
-  docker login --username AWS --password-stdin "${repo_url%%/*}" > /dev/null
+  docker login --username AWS --password-stdin "${repo_url%%/*}" > /dev/null 2>&1
 
 # A different image: a tiny one with a unique label, so its digest can't
 # match the existing image.
 ctx="$(mktemp -d)"
-trap 'rm -rf "$ctx"' EXIT
+# Remove the temp context and the stored ECR login on exit.
+trap 'rm -rf "$ctx"; docker logout "${repo_url%%/*}" > /dev/null 2>&1 || true' EXIT
 printf 'FROM scratch\nLABEL demo=tag-immutability-%s\nCOPY Dockerfile /\n' "$(date +%s)" > "$ctx/Dockerfile"
 docker build --quiet --tag "$repo_url:$tag" "$ctx" > /dev/null
 
 {
   echo
   echo "## Pushing a different image under $tag"
-  if docker push "$repo_url:$tag" 2>&1; then
+  if docker push --quiet "$repo_url:$tag" 2>&1; then
     echo "UNEXPECTED: push succeeded - the tag is mutable"
     exit 1
   fi
