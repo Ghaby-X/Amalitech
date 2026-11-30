@@ -256,6 +256,13 @@ jobs:
         run: |
           repo="${ECR_REPOSITORY_URL#*/}"
           mkdir -p "$REPORTS_DIR/ecr"
+          # The scan record appears a few seconds after the push; the waiter
+          # fails at once on ScanNotFoundException, so wait for it to exist first.
+          for _ in $(seq 1 30); do
+            aws ecr describe-image-scan-findings --repository-name "$repo" \
+              --image-id imageDigest="$DIGEST" > /dev/null 2>&1 && break
+            sleep 5
+          done
           aws ecr wait image-scan-complete --repository-name "$repo" --image-id imageDigest="$DIGEST"
           aws ecr describe-image-scan-findings --repository-name "$repo" --image-id imageDigest="$DIGEST" \
             --output json > "$REPORTS_DIR/ecr/scan-findings-$TAG.json"
