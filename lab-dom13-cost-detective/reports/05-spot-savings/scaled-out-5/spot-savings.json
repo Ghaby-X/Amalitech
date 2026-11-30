@@ -1,0 +1,55 @@
+{
+  "region": "eu-north-1",
+  "asg": "lab-dom13-cost-web",
+  "checked_at": "2026-11-30T09:34:23+00:00",
+  "on_demand_base_capacity": 1,
+  "on_demand_percentage_above_base": 0,
+  "spot_allocation_strategy": "price-capacity-optimized",
+  "fleet": [
+    {
+      "InstanceId": "i-07d10570f3a7f3212",
+      "Type": "m7g.medium",
+      "AZ": "eu-north-1c",
+      "Lifecycle": "spot",
+      "OnDemandHourly": 0.0434,
+      "PaidHourly": 0.0076
+    },
+    {
+      "InstanceId": "i-078ac5607ddf9ee2e",
+      "Type": "c7g.medium",
+      "AZ": "eu-north-1a",
+      "Lifecycle": "spot",
+      "OnDemandHourly": 0.0387,
+      "PaidHourly": 0.0099
+    },
+    {
+      "InstanceId": "i-0888e4b04c465c4f4",
+      "Type": "t4g.small",
+      "AZ": "eu-north-1a",
+      "Lifecycle": "on-demand",
+      "OnDemandHourly": 0.0172,
+      "PaidHourly": 0.0172
+    },
+    {
+      "InstanceId": "i-011001bb121f445ff",
+      "Type": "t4g.small",
+      "AZ": "eu-north-1b",
+      "Lifecycle": "spot",
+      "OnDemandHourly": 0.0172,
+      "PaidHourly": 0.0041
+    },
+    {
+      "InstanceId": "i-031e8f9d027ff6fd0",
+      "Type": "t4g.small",
+      "AZ": "eu-north-1b",
+      "Lifecycle": "spot",
+      "OnDemandHourly": 0.0172,
+      "PaidHourly": 0.0041
+    }
+  ],
+  "hourly_all_on_demand": 0.1337,
+  "hourly_mixed": 0.0429,
+  "monthly_all_on_demand": 97.6,
+  "monthly_mixed": 31.32,
+  "savings_percent": 67.9
+}

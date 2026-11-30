@@ -3,7 +3,8 @@
 Checks (one region):
 - EBS volumes not attached to anything;
 - Elastic IPs not associated with anything (every public IPv4 is billed hourly);
-- running instances whose CPU stayed below --cpu-threshold over --lookback-hours;
+- running instances whose CPU stayed below --cpu-threshold over --lookback-hours
+  (Auto Scaling group members are skipped: their scaling policy sizes them);
 - stopped instances, which still pay for their volumes.
 
 Prices come from the AWS Price List API, so the monthly figures match the region.
@@ -72,7 +73,7 @@ def avg_cpu(cw, instance_id: str, start: datetime, end: datetime) -> float | Non
         Dimensions=[{"Name": "InstanceId", "Value": instance_id}],
         StartTime=start,
         EndTime=end,
-        Period=3600,
+        Period=300,
         Statistics=["Average"],
     )
     points = [p["Average"] for p in resp["Datapoints"]]
@@ -115,8 +116,14 @@ def scan(region: str, lookback_hours: float, cpu_threshold: float) -> dict:
     ):
         for r in page["Reservations"]:
             for i in r["Instances"]:
-                name = tags_of(i).get("Name", "")
+                tags = tags_of(i)
+                name = tags.get("Name", "")
                 itype = i["InstanceType"]
+                # Auto Scaling group members are sized by the group's scaling
+                # policy; an under-used group shows up as over-provisioned
+                # capacity, not as individual zombies.
+                if "aws:autoscaling:groupName" in tags:
+                    continue
                 if i["State"]["Name"] == "stopped":
                     add("Stopped instance", i["InstanceId"], name,
                         f"{itype}, stopped - its EBS volumes are still billed", None)
