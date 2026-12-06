@@ -51,4 +51,4 @@ render 4-saturation "Saturation - CPU, memory, connections, instances" "$(jq -n 
   ["TechStream","mem_used_percent","AutoScalingGroupName",$g,{"label":"memory % (avg)"}],
   ["AWS/ApplicationELB","ActiveConnectionCount","LoadBalancer",$a,{"stat":"Sum","label":"active connections","yAxis":"right"}],
   ["AWS/AutoScaling","GroupInServiceInstances","AutoScalingGroupName",$g,{"label":"instances in service","yAxis":"right"}]]')" \
-  '{"annotations":{"horizontal":[{"value":80,"label":"CPU alarm 80%","color":"#ff7f0e"}]},"yAxis":{"left":{"min":0,"max":100}}}'
+  '{"annotations":{"horizontal":[{"value":80,"label":"CPU alarm 80%","color":"#ff7f0e"}]},"yAxis":{"left":{"min":0,"max":100},"right":{"min":0}}}'
