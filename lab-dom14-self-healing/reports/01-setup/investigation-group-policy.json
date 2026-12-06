@@ -1,0 +1,4 @@
+{
+    "investigationGroupArn": "arn:aws:aiops:eu-north-1:448049788660:investigation-group/t0gdeTUzYf05KRHe",
+    "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"aiops.alarms.cloudwatch.amazonaws.com\"},\"Action\":[\"aiops:CreateInvestigationEvent\",\"aiops:CreateInvestigation\"],\"Resource\":\"*\",\"Condition\":{\"StringEquals\":{\"aws:SourceAccount\":\"448049788660\"},\"ArnLike\":{\"aws:SourceArn\":\"arn:aws:cloudwatch:eu-north-1:448049788660:alarm:*\"}}}]}"
+}

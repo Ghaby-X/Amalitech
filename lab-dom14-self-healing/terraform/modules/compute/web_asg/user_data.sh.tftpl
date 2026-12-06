@@ -1,0 +1,54 @@
+#!/bin/bash
+# Installs the TechStream web server as a systemd service and the CloudWatch
+# agent (memory metrics + the JSON access log).
+set -euo pipefail
+
+dnf install -y amazon-cloudwatch-agent
+
+mkdir -p /opt/techstream /var/log/techstream
+echo '${app_b64}' | base64 -d > /opt/techstream/techstream_web.py
+
+cat > /etc/systemd/system/techstream-web.service <<'UNIT'
+[Unit]
+Description=TechStream web server
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/techstream/techstream_web.py
+Environment=PORT=8080
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+cat > /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json <<'CWA'
+{
+  "agent": { "metrics_collection_interval": 60 },
+  "metrics": {
+    "namespace": "TechStream",
+    "append_dimensions": { "AutoScalingGroupName": "$${aws:AutoScalingGroupName}", "InstanceId": "$${aws:InstanceId}" },
+    "aggregation_dimensions": [["AutoScalingGroupName"]],
+    "metrics_collected": {
+      "mem": { "measurement": ["mem_used_percent"] }
+    }
+  },
+  "logs": {
+    "logs_collected": {
+      "files": {
+        "collect_list": [{
+          "file_path": "/var/log/techstream/access.log",
+          "log_group_name": "${log_group}",
+          "log_stream_name": "{instance_id}"
+        }]
+      }
+    }
+  }
+}
+CWA
+
+systemctl daemon-reload
+systemctl enable --now techstream-web
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s \
+  -c file:/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json

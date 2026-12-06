@@ -1,0 +1,11 @@
+# Amazon DevOps Guru onboarding attempt - 2026-12-06, eu-north-1
+
+$ aws devops-guru update-resource-collection --region eu-north-1 --action ADD \
+    --resource-collection '{"Tags":[{"AppBoundaryKey":"devops-guru-techstream","TagValues":["self-healing"]}]}'
+An error occurred (AccessDeniedException) when calling the UpdateResourceCollection operation:
+Amazon DevOps Guru is no longer accepting new customer onboarding.
+See https://docs.aws.amazon.com/devops-guru/latest/userguide/devops-guru-end-of-support.html
+
+DevOps Guru closed to new customers on 2026-10-29. This account had never used it,
+so it can't be enabled. AWS recommends CloudWatch (anomaly detection) and AI-assisted
+investigations instead; this lab uses CloudWatch investigations.

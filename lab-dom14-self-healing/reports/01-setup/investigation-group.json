@@ -1,0 +1,14 @@
+{
+    "createdBy": "arn:aws:iam::448049788660:user/gabriel",
+    "createdAt": 1796582015053,
+    "lastModifiedBy": "arn:aws:iam::448049788660:user/gabriel",
+    "lastModifiedAt": 1796582015053,
+    "name": "techstream",
+    "arn": "arn:aws:aiops:eu-north-1:448049788660:investigation-group/t0gdeTUzYf05KRHe",
+    "roleArn": "arn:aws:iam::448049788660:role/techstream-investigator",
+    "encryptionConfiguration": {
+        "type": "AWS_OWNED_KEY"
+    },
+    "retentionInDays": 7,
+    "isCloudTrailEventHistoryEnabled": true
+}
