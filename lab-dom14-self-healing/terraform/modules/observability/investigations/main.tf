@@ -71,6 +71,13 @@ data "aws_iam_policy_document" "group" {
   }
 }
 
+# A new IAM role takes a few seconds to propagate; without this wait the
+# investigation group can fail to create on the first apply.
+resource "time_sleep" "role_propagation" {
+  create_duration = "20s"
+  depends_on      = [aws_iam_role_policy_attachment.investigator]
+}
+
 resource "aws_cloudformation_stack" "group" {
   name = var.name
 
@@ -96,7 +103,7 @@ resource "aws_cloudformation_stack" "group" {
   })
 
   tags       = var.tags
-  depends_on = [aws_iam_role_policy_attachment.investigator]
+  depends_on = [time_sleep.role_propagation]
 }
 
 locals {

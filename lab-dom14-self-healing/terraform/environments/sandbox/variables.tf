@@ -1,7 +1,7 @@
 variable "region" {
   description = "Region for the sandbox."
   type        = string
-  default     = "eu-north-1"
+  default     = "eu-west-1"
 }
 
 variable "project" {

@@ -8,13 +8,17 @@ terraform {
       source  = "hashicorp/archive"
       version = "~> 2.8"
     }
+    time = {
+      source  = "hashicorp/time"
+      version = "~> 0.13"
+    }
   }
 
   # Bucket created by ../../bootstrap.
   backend "s3" {
-    bucket       = "lab-dom14-tfstate-448049788660-eu-north-1"
+    bucket       = "lab-dom14-tfstate-448049788660-eu-west-1"
     key          = "lab-dom14-self-healing/sandbox/statefile"
-    region       = "eu-north-1"
+    region       = "eu-west-1"
     encrypt      = true
     use_lockfile = true
   }

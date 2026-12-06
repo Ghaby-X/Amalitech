@@ -7,7 +7,7 @@
         "evaluation_periods": 3,
         "datapoints": 3,
         "actions": [
-            "arn:aws:aiops:eu-north-1:448049788660:investigation-group/t0gdeTUzYf05KRHe"
+            "arn:aws:aiops:eu-west-1:448049788660:investigation-group/qhwKkP8SWwDg3tPg"
         ],
         "metrics": null
     },
@@ -19,15 +19,9 @@
         "evaluation_periods": 2,
         "datapoints": 2,
         "actions": [
-            "arn:aws:aiops:eu-north-1:448049788660:investigation-group/t0gdeTUzYf05KRHe"
+            "arn:aws:aiops:eu-west-1:448049788660:investigation-group/qhwKkP8SWwDg3tPg"
         ],
         "metrics": [
-            {
-                "Id": "error_rate",
-                "Expression": "IF(requests > 0, 100 * FILL(errors, 0) / requests, 0)",
-                "Label": "Error rate (%)",
-                "ReturnData": true
-            },
             {
                 "Id": "errors",
                 "MetricStat": {
@@ -37,7 +31,7 @@
                         "Dimensions": [
                             {
                                 "Name": "LoadBalancer",
-                                "Value": "app/techstream/0fbd5112e497c21c"
+                                "Value": "app/techstream/cbea7e3c2785c38f"
                             }
                         ]
                     },
@@ -45,6 +39,12 @@
                     "Stat": "Sum"
                 },
                 "ReturnData": false
+            },
+            {
+                "Id": "error_rate",
+                "Expression": "IF(requests > 0, 100 * FILL(errors, 0) / requests, 0)",
+                "Label": "Error rate (%)",
+                "ReturnData": true
             },
             {
                 "Id": "requests",
@@ -55,7 +55,7 @@
                         "Dimensions": [
                             {
                                 "Name": "LoadBalancer",
-                                "Value": "app/techstream/0fbd5112e497c21c"
+                                "Value": "app/techstream/cbea7e3c2785c38f"
                             }
                         ]
                     },
@@ -74,15 +74,9 @@
         "evaluation_periods": 10,
         "datapoints": 10,
         "actions": [
-            "arn:aws:sns:eu-north-1:448049788660:techstream-escalation"
+            "arn:aws:sns:eu-west-1:448049788660:techstream-escalation"
         ],
         "metrics": [
-            {
-                "Id": "error_rate",
-                "Expression": "IF(requests > 0, 100 * FILL(errors, 0) / requests, 0)",
-                "Label": "Error rate (%)",
-                "ReturnData": true
-            },
             {
                 "Id": "errors",
                 "MetricStat": {
@@ -92,7 +86,7 @@
                         "Dimensions": [
                             {
                                 "Name": "LoadBalancer",
-                                "Value": "app/techstream/0fbd5112e497c21c"
+                                "Value": "app/techstream/cbea7e3c2785c38f"
                             }
                         ]
                     },
@@ -100,6 +94,12 @@
                     "Stat": "Sum"
                 },
                 "ReturnData": false
+            },
+            {
+                "Id": "error_rate",
+                "Expression": "IF(requests > 0, 100 * FILL(errors, 0) / requests, 0)",
+                "Label": "Error rate (%)",
+                "ReturnData": true
             },
             {
                 "Id": "requests",
@@ -110,7 +110,7 @@
                         "Dimensions": [
                             {
                                 "Name": "LoadBalancer",
-                                "Value": "app/techstream/0fbd5112e497c21c"
+                                "Value": "app/techstream/cbea7e3c2785c38f"
                             }
                         ]
                     },
@@ -129,9 +129,15 @@
         "evaluation_periods": 3,
         "datapoints": 3,
         "actions": [
-            "arn:aws:aiops:eu-north-1:448049788660:investigation-group/t0gdeTUzYf05KRHe"
+            "arn:aws:aiops:eu-west-1:448049788660:investigation-group/qhwKkP8SWwDg3tPg"
         ],
         "metrics": [
+            {
+                "Id": "band",
+                "Expression": "ANOMALY_DETECTION_BAND(latency, 3)",
+                "Label": "Expected p90 latency",
+                "ReturnData": true
+            },
             {
                 "Id": "latency",
                 "MetricStat": {
@@ -141,19 +147,13 @@
                         "Dimensions": [
                             {
                                 "Name": "LoadBalancer",
-                                "Value": "app/techstream/0fbd5112e497c21c"
+                                "Value": "app/techstream/cbea7e3c2785c38f"
                             }
                         ]
                     },
                     "Period": 60,
                     "Stat": "p90"
                 },
-                "ReturnData": true
-            },
-            {
-                "Id": "band",
-                "Expression": "ANOMALY_DETECTION_BAND(latency, 3)",
-                "Label": "Expected p90 latency",
                 "ReturnData": true
             }
         ]
@@ -182,7 +182,7 @@
                         "Dimensions": [
                             {
                                 "Name": "LoadBalancer",
-                                "Value": "app/techstream/0fbd5112e497c21c"
+                                "Value": "app/techstream/cbea7e3c2785c38f"
                             }
                         ]
                     },

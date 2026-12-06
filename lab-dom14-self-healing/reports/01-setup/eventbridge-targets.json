@@ -1,6 +1,6 @@
 [
     {
-        "arn": "arn:aws:lambda:eu-north-1:448049788660:function:techstream-remediation",
+        "arn": "arn:aws:lambda:eu-west-1:448049788660:function:techstream-remediation",
         "retry": {
             "MaximumRetryAttempts": 2,
             "MaximumEventAgeInSeconds": 600
