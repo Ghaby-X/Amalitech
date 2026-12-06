@@ -94,19 +94,43 @@ remediation log, SSM output and graphs:
 ## 4. AI analysis - CloudWatch investigations
 
 The error-rate, CPU and latency-anomaly alarms each have the investigation
-group as an alarm action. When incidents 1 and 3 fired, CloudWatch opened an
-investigation with the AI assistant attached
-(`InvestigationOnAlarm-techstream-error-rate`, `attachAssistant: true`; the
-CloudTrail records are in the incident folders). The assistant correlates the
+group as an alarm action. Each alarm opened an investigation with the AI
+assistant attached (`attachAssistant: true`). The assistant correlates the
 alarm with related metrics, logs and recent changes, and suggests root-cause
 hypotheses.
 
+| Alarm | Investigation |
+|---|---|
+| Incident 1 - error rate | `oh4Mp2rN9ecpCDTs`, new |
+| Incident 2 - CPU saturation | `uMU9CIaX1BQOqraj`, new |
+| Incident 3 - error rate again | Added to `oh4Mp2rN9ecpCDTs` (`isDuplicate: true`): CloudWatch groups repeats of the same alarm |
+
+CloudTrail records:
+[`reports/06-investigations`](reports/06-investigations/create-investigation-cloudtrail.json).
 The investigation group is created through CloudFormation
 (`AWS::AIOps::InvestigationGroup`), because the Terraform AWS provider has no
 resource for it. Investigation findings have no public read API, so the export
 is the console screenshots below.
 
-<!-- INVESTIGATION SCREENSHOTS -->
+**What the AI concluded:**
+- **Error-rate investigation:** its top hypothesis is *"Chaos Engineering
+  Test Triggered Automated Remediation"*. It names the 50% HTTP 500 injection
+  on `/api/orders`, the two instances and the alarm breach, and says the
+  remediation Lambda's restart resolved it - the actual root cause. Its key
+  findings tie the ALB 5xx spike (394 errors, 2xx falling from 1250 to 856)
+  to target-group and Auto Scaling changes.
+- **CPU investigation** (the CPU alarm opened its own): it correlated the spike
+  to 99.67% with a new `cpu_workers` chaos pattern in the access logs, which is
+  correct. It also weighted the instance refresh that happened shortly before,
+  a plausible but secondary correlation. That is a fair reminder that AI
+  hypotheses still need a human check.
+
+| | |
+|---|---|
+| Error rate: overview and top hypothesis | ![](screenshots/investigation-error-rate-hypothesis.png) |
+| Error rate: key findings | ![](screenshots/investigation-error-rate-key-findings.png) |
+| CPU saturation: key findings and log pattern | ![](screenshots/investigation-cpu-key-findings.png) |
+| CPU saturation: degradation and correlated changes | ![](screenshots/investigation-cpu-degradation-and-changes.png) |
 
 ## Running it
 
@@ -122,3 +146,7 @@ scripts/incident-report.sh reports/my-incident <start-time>
 ```
 
 Teardown: `terraform destroy` in `environments/sandbox`, then in `bootstrap`.
+An investigation group with open investigations can't be deleted, and
+CloudFormation's stack delete left it behind. To remove it, end the
+investigations in the console (CloudWatch → AI Operations → Investigations),
+then run `aws aiops delete-investigation-group --identifier <arn>`.
