@@ -1,0 +1,6 @@
+{"REMEDIATION": "triggered", "alarm": "techstream-cpu-saturated", "state": "ALARM", "reason": "Threshold Crossed: 3 out of the last 3 datapoints [99.6733115541036 (06/12/26 20:25:00), 99.66500558324027 (06/12/26 20:24:00), 99.62330822054803 (06/12/26 20:23:00)] were greater than the threshold (80.0) (minimum 3 datapoints for OK -> ALARM transition)."}
+
+{"REMEDIATION": "restart-sent", "command_id": "3880033b-f9ef-4ec9-938f-49b9d6f54eb3", "instances": ["i-00b58533d749e26c3", "i-07c3ba5c428bcd00e"]}
+
+{"REMEDIATION": "done", "alarm": "techstream-cpu-saturated", "asg": "techstream", "instances": ["i-00b58533d749e26c3", "i-07c3ba5c428bcd00e"], "restart": {"command_id": "3880033b-f9ef-4ec9-938f-49b9d6f54eb3", "results": {"i-00b58533d749e26c3": {"status": "Success", "output": "active\nhealth=200"}, "i-07c3ba5c428bcd00e": {"status": "Success", "output": "active\nhealth=200"}}}, "scale_out": {"scaled": true, "from": 2, "to": 3}, "duration_s": 10.6}
+

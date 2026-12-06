@@ -1,6 +1,10 @@
 2026-12-06T19:36:54Z  chaos errors -> i-006983f425d648afd i-008bf016d80e6507c
   i-006983f425d648afd: {"chaos": {"error_rate": 0.5, "extra_latency_ms": 0, "cpu_threads": 0}}
   i-008bf016d80e6507c: {"chaos": {"error_rate": 0.5, "extra_latency_ms": 0, "cpu_threads": 0}}
-2026-12-06T19:47:15Z  chaos cpu -> i-006983f425d648afd i-008bf016d80e6507c
-  i-006983f425d648afd: {"chaos": {"error_rate": 0.0, "extra_latency_ms": 0, "cpu_threads": 2}}
-  i-008bf016d80e6507c: {"chaos": {"error_rate": 0.0, "extra_latency_ms": 0, "cpu_threads": 2}}
+2026-12-06T20:21:50Z  chaos cpu -> i-00b58533d749e26c3 i-07c3ba5c428bcd00e
+  i-00b58533d749e26c3: {"chaos": {"error_rate": 0.0, "extra_latency_ms": 0, "cpu_workers": 2}}
+  i-07c3ba5c428bcd00e: {"chaos": {"error_rate": 0.0, "extra_latency_ms": 0, "cpu_workers": 2}}
+2026-12-06T20:33:03Z  chaos errors -> i-00b58533d749e26c3 i-0727dddffb8fad879 i-07c3ba5c428bcd00e
+  i-00b58533d749e26c3: {"chaos": {"error_rate": 0.5, "extra_latency_ms": 0, "cpu_workers": 0}}
+  i-0727dddffb8fad879: {"chaos": {"error_rate": 0.5, "extra_latency_ms": 0, "cpu_workers": 0}}
+  i-07c3ba5c428bcd00e: {"chaos": {"error_rate": 0.5, "extra_latency_ms": 0, "cpu_workers": 0}}

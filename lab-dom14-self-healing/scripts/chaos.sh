@@ -3,7 +3,7 @@
 # SSM Run Command (the chaos switches only answer on 127.0.0.1).
 #
 #   chaos.sh errors [rate]    answer that share of /api/orders with HTTP 500 (default 0.5)
-#   chaos.sh cpu [threads]    burn CPU (default 2 threads = both vCPUs of a t4g.small)
+#   chaos.sh cpu [workers]    burn CPU (default 2 processes = both vCPUs of a t4g.small)
 #   chaos.sh latency [ms]     add latency to /api/orders (default 800)
 #   chaos.sh reset            clear every fault without a restart
 #
@@ -19,7 +19,7 @@ action="${1:?usage: $0 <errors|cpu|latency|reset> [value]}"
 
 case "$action" in
   errors)  path="/chaos/errors?rate=${2:-0.5}" ;;
-  cpu)     path="/chaos/cpu?threads=${2:-2}" ;;
+  cpu)     path="/chaos/cpu?workers=${2:-2}" ;;
   latency) path="/chaos/latency?ms=${2:-800}" ;;
   reset)   path="/chaos/reset" ;;
   *) echo "unknown action: $action" >&2; exit 2 ;;

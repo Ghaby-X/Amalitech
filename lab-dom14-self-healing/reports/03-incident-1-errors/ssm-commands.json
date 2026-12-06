@@ -1,10 +1,10 @@
 [
-    {
-        "id": "5fa4d16d-dec3-4052-aa87-844f1c7bd2b2",
-        "comment": "self-healing: restart techstream-web",
-        "requested": "2026-12-06T21:41:00.301000+02:00",
-        "status": "Success",
-        "targets": 2,
-        "completed": 2
-    }
+  {
+    "id": "5fa4d16d-dec3-4052-aa87-844f1c7bd2b2",
+    "comment": "self-healing: restart techstream-web",
+    "requested": "2026-12-06T21:41:00.301000+02:00",
+    "status": "Success",
+    "targets": 2,
+    "completed": 2
+  }
 ]

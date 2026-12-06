@@ -1,0 +1,12 @@
+[
+  {
+    "time": "2026-12-06T22:26:27.990000+02:00",
+    "alarm": "techstream-cpu-saturated",
+    "summary": "Alarm updated from OK to ALARM"
+  },
+  {
+    "time": "2026-12-06T22:28:27.991000+02:00",
+    "alarm": "techstream-cpu-saturated",
+    "summary": "Alarm updated from ALARM to OK"
+  }
+]

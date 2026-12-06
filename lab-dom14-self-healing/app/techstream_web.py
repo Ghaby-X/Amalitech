@@ -10,7 +10,7 @@ Endpoints (port 8080):
 
 Chaos switches (only from the instance itself, 127.0.0.1):
   POST /chaos/errors?rate=0.5   answer that share of /api/orders with HTTP 500
-  POST /chaos/cpu?threads=2     burn CPU in background threads
+  POST /chaos/cpu?workers=2     burn CPU in child processes (one per vCPU)
   POST /chaos/latency?ms=800    add delay to /api/orders
   POST /chaos/reset             clear everything
 
@@ -23,6 +23,7 @@ Every request is logged as one JSON line to stdout (journald) and to
 from __future__ import annotations
 
 import json
+import multiprocessing
 import os
 import random
 import socket
@@ -41,34 +42,39 @@ class Chaos:
         self.lock = threading.Lock()
         self.error_rate = 0.0
         self.extra_latency_ms = 0
-        self.cpu_stop = threading.Event()
-        self.cpu_threads: list[threading.Thread] = []
+        # Processes, not threads: Python threads share one interpreter lock and
+        # could only ever load one vCPU.
+        self.cpu_workers: list[multiprocessing.Process] = []
 
     def state(self) -> dict:
         return {
             "error_rate": self.error_rate,
             "extra_latency_ms": self.extra_latency_ms,
-            "cpu_threads": sum(t.is_alive() for t in self.cpu_threads),
+            "cpu_workers": sum(p.is_alive() for p in self.cpu_workers),
         }
 
-    def burn_cpu(self, threads: int) -> None:
-        def spin() -> None:
-            x = 0
-            while not self.cpu_stop.is_set():
-                x = (x * 31 + 7) % 1_000_003
+    def burn_cpu(self, workers: int) -> None:
         with self.lock:
-            self.cpu_stop.clear()
-            for _ in range(threads):
-                t = threading.Thread(target=spin, daemon=True)
-                t.start()
-                self.cpu_threads.append(t)
+            for _ in range(workers):
+                # "spawn" behaves the same on every Python version (3.14
+                # changed the Linux default to forkserver).
+                p = multiprocessing.get_context("spawn").Process(target=spin, daemon=True)
+                p.start()
+                self.cpu_workers.append(p)
 
     def reset(self) -> None:
         with self.lock:
             self.error_rate = 0.0
             self.extra_latency_ms = 0
-            self.cpu_stop.set()
-            self.cpu_threads = []
+            for p in self.cpu_workers:
+                p.terminate()
+            self.cpu_workers = []
+
+
+def spin() -> None:
+    x = 0
+    while True:
+        x = (x * 31 + 7) % 1_000_003
 
 
 chaos = Chaos()
@@ -145,7 +151,7 @@ class Handler(BaseHTTPRequestHandler):
         if action == "errors":
             chaos.error_rate = min(max(float(q.get("rate", "0.5")), 0.0), 1.0)
         elif action == "cpu":
-            chaos.burn_cpu(int(q.get("threads", "2")))
+            chaos.burn_cpu(int(q.get("workers", "2")))
         elif action == "latency":
             chaos.extra_latency_ms = int(q.get("ms", "800"))
         elif action == "reset":

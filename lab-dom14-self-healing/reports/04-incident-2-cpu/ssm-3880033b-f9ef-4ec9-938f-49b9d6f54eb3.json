@@ -1,0 +1,12 @@
+[
+    {
+        "instance": "i-07c3ba5c428bcd00e",
+        "status": "Success",
+        "output": "active\nhealth=200\n"
+    },
+    {
+        "instance": "i-00b58533d749e26c3",
+        "status": "Success",
+        "output": "active\nhealth=200\n"
+    }
+]

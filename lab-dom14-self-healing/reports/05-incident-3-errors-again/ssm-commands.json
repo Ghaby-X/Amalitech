@@ -1,0 +1,10 @@
+[
+  {
+    "id": "aa6734a9-4bef-4b85-93e7-17f795678065",
+    "comment": "self-healing: restart techstream-web",
+    "requested": "2026-12-06T22:38:00.155000+02:00",
+    "status": "Success",
+    "targets": 3,
+    "completed": 3
+  }
+]
