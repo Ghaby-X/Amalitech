@@ -1,6 +1,9 @@
 #!/bin/bash
 # Installs the TechStream web server as a systemd service and the CloudWatch
-# agent (memory metrics + the JSON access log).
+# agent (memory metrics + the JSON access log). The Auto Scaling group name is
+# written into the agent config directly: resolving it at runtime
+# ($${aws:AutoScalingGroupName}) needs the EC2 API, which these private
+# subnets have no endpoint for.
 set -euo pipefail
 
 dnf install -y amazon-cloudwatch-agent
@@ -28,10 +31,13 @@ cat > /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json <<'CWA'
   "agent": { "metrics_collection_interval": 60 },
   "metrics": {
     "namespace": "TechStream",
-    "append_dimensions": { "AutoScalingGroupName": "$${aws:AutoScalingGroupName}", "InstanceId": "$${aws:InstanceId}" },
+    "append_dimensions": { "InstanceId": "$${aws:InstanceId}" },
     "aggregation_dimensions": [["AutoScalingGroupName"]],
     "metrics_collected": {
-      "mem": { "measurement": ["mem_used_percent"] }
+      "mem": {
+        "measurement": ["mem_used_percent"],
+        "append_dimensions": { "AutoScalingGroupName": "${asg_name}" }
+      }
     }
   },
   "logs": {

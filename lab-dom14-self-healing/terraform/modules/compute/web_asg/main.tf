@@ -181,6 +181,7 @@ resource "aws_launch_template" "this" {
   user_data = base64encode(templatefile("${path.module}/user_data.sh.tftpl", {
     app_b64   = filebase64(var.app_source)
     log_group = aws_cloudwatch_log_group.access.name
+    asg_name  = var.name
   }))
 
   metadata_options {
@@ -226,9 +227,19 @@ resource "aws_autoscaling_group" "this" {
   metrics_granularity       = "1Minute"
   enabled_metrics           = ["GroupInServiceInstances", "GroupDesiredCapacity", "GroupPendingInstances"]
 
+  # A pinned version (not "$Latest") so a launch template change is a change
+  # to the group, which starts the instance refresh below.
   launch_template {
     id      = aws_launch_template.this.id
-    version = "$Latest"
+    version = aws_launch_template.this.latest_version
+  }
+
+  # A launch template change replaces the instances one at a time.
+  instance_refresh {
+    strategy = "Rolling"
+    preferences {
+      min_healthy_percentage = 50
+    }
   }
 
   dynamic "tag" {

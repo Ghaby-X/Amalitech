@@ -1,0 +1,12 @@
+[
+  {
+    "time": "2026-12-06T21:40:59.175000+02:00",
+    "alarm": "techstream-error-rate",
+    "summary": "Alarm updated from OK to ALARM"
+  },
+  {
+    "time": "2026-12-06T21:44:59.175000+02:00",
+    "alarm": "techstream-error-rate",
+    "summary": "Alarm updated from ALARM to OK"
+  }
+]

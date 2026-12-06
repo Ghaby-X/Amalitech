@@ -1,0 +1,6 @@
+{"REMEDIATION": "triggered", "alarm": "techstream-error-rate", "state": "ALARM", "reason": "Threshold Crossed: 2 out of the last 2 datapoints [50.8 (06/12/26 19:37:00), 8.0 (06/12/26 19:36:00)] were greater than the threshold (5.0) (minimum 2 datapoints for OK -> ALARM transition)."}
+
+{"REMEDIATION": "restart-sent", "command_id": "5fa4d16d-dec3-4052-aa87-844f1c7bd2b2", "instances": ["i-006983f425d648afd", "i-008bf016d80e6507c"]}
+
+{"REMEDIATION": "done", "alarm": "techstream-error-rate", "asg": "techstream", "instances": ["i-006983f425d648afd", "i-008bf016d80e6507c"], "restart": {"command_id": "5fa4d16d-dec3-4052-aa87-844f1c7bd2b2", "results": {"i-006983f425d648afd": {"status": "Success", "output": "active\nhealth=200"}, "i-008bf016d80e6507c": {"status": "Success", "output": "active\nhealth=200"}}}, "duration_s": 10.5}
+

@@ -1,0 +1,18 @@
+{
+  "eventTime": "2026-12-06T19:40:59Z",
+  "eventSource": "aiops.amazonaws.com",
+  "eventName": "CreateInvestigation",
+  "sourceIPAddress": "aiops.alarms.cloudwatch.amazonaws.com",
+  "userIdentity": "aiops.alarms.cloudwatch.amazonaws.com",
+  "requestParameters": {
+    "identifier": "arn%3Aaws%3Aaiops%3Aeu-west-1%3A448049788660%3Ainvestigation-group%2FqhwKkP8SWwDg3tPg",
+    "deduplicationToken": "techstream-error-rate-448049788660-eu-west-1",
+    "clientToken": "61331a1a-431d-44d3-a3a7-fa70a02645f8",
+    "name": "InvestigationOnAlarm-techstream-error-rate",
+    "attachAssistant": true
+  },
+  "responseElements": {
+    "investigationGroupArn": "arn:aws:aiops:eu-west-1:448049788660:investigation-group/qhwKkP8SWwDg3tPg",
+    "investigationId": "oh4Mp2rN9ecpCDTs"
+  }
+}
