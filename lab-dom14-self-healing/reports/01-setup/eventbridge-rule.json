@@ -1,0 +1,5 @@
+{
+    "name": "techstream-remediation",
+    "state": "ENABLED",
+    "pattern": "{\"detail\":{\"state\":{\"value\":[\"ALARM\"]}},\"detail-type\":[\"CloudWatch Alarm State Change\"],\"resources\":[\"arn:aws:cloudwatch:eu-west-1:448049788660:alarm:techstream-error-rate\",\"arn:aws:cloudwatch:eu-west-1:448049788660:alarm:techstream-cpu-saturated\"],\"source\":[\"aws.cloudwatch\"]}"
+}
